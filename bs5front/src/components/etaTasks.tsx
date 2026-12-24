@@ -4,8 +4,10 @@ import QueueCard from "./Queue";
 import Card from "react-bootstrap/Card";
 import Spinner from "react-bootstrap/Spinner";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 export const ETADivs = () => {
+  const { t } = useTranslation();
   const [autoUpdate, setAutoUpdate] = useState(false);
   const { isPending, isFetching, error, data, refetch } = useQuery({
     queryKey: ["eta-queues"],
@@ -14,15 +16,15 @@ export const ETADivs = () => {
     refetchInterval: autoUpdate ? 30000 : false,
   });
 
-  if (error) return "An error has occurred: " + error.message;
+  if (error) return t("An error has occurred: {{message}}", { message: error.message });
 
   return (
     <>
-      <h4 className="text-center">Future Scheduled Tasks</h4>
+      <h4 className="text-center">{t("Future Scheduled Tasks")}</h4>
       <p className="text-center mb-0">
         {isFetching ? (
           <Spinner className="mx-3" size="sm" animation="border" role="status">
-            <span className="visually-hidden">Loading...</span>
+            <span className="visually-hidden">{t("Loading...")}</span>
           </Spinner>
         ) : autoUpdate ? (
           <span
@@ -31,7 +33,7 @@ export const ETADivs = () => {
             }}
             className="btn btn-warning btn-sm"
           >
-            <i className="fa-solid fa-x"></i> Cancel Auto Refresh
+            <i className="fa-solid fa-x"></i> {t("Cancel Auto Refresh")}
           </span>
         ) : (
           <span>
@@ -41,7 +43,7 @@ export const ETADivs = () => {
               }}
               className="btn btn-success btn-sm mx-1"
             >
-              <i className="fa-solid fa-arrows-spin"></i> Auto Refresh
+              <i className="fa-solid fa-arrows-spin"></i> {t("Auto Refresh")}
             </span>
             <span
               onClick={() => {
@@ -56,7 +58,7 @@ export const ETADivs = () => {
                 className="fa fa-refresh"
                 aria-hidden="true"
               ></i>{" "}
-              Refresh
+              {t("Refresh")}
             </span>
           </span>
         )}
@@ -64,7 +66,7 @@ export const ETADivs = () => {
       <Container className="d-flex flex-row flex-wrap justify-content-center">
         {isPending ? (
           <Spinner className="my-3" animation="border" role="status">
-            <span className="visually-hidden">Loading...</span>
+            <span className="visually-hidden">{t("Loading...")}</span>
           </Spinner>
         ) : data?.length > 0 ? (
           data.map((val: any) => {
@@ -73,7 +75,7 @@ export const ETADivs = () => {
         ) : (
           <Card border={"info"} className="my-3">
             <Card.Body>
-              <Card.Text>All Queues Empty</Card.Text>
+              <Card.Text>{t("All Queues Empty")}</Card.Text>
             </Card.Body>
           </Card>
         )}

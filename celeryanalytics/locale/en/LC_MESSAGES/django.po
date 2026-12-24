@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2023-10-09 00:06+1000\n"
+"POT-Creation-Date: 2026-12-24 01:40+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,18 +17,35 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
-#: celeryanalytics/templates/celeryanalytics/react_base.html:177
-msgid "Loading Page"
+
+#: api.py:168
+msgid "Total Tasks"
 msgstr ""
 
-#: celeryanalytics/templates/celeryanalytics/react_base.html:178
-msgid "Please Wait"
+#: api.py:171
+msgid "Uptime"
 msgstr ""
 
-#: celeryanalytics/templates/celeryanalytics/react_base.html:196
-msgid "Error Loading JavaScript"
+#: api.py:174
+msgid "Type"
 msgstr ""
 
-#: celeryanalytics/templates/celeryanalytics/react_base.html:197
-msgid "Check Browser Console for Logs"
+#: api.py:177
+msgid "Concurrency"
+msgstr ""
+
+#: api.py:182
+msgid "Queue"
+msgstr ""
+
+#: limits.py:55
+msgid "Discord global backoff"
+msgstr ""
+
+#: limits.py:72
+msgid "Discord global rate limit remaining"
+msgstr ""
+
+#: limits.py:89
+msgid "ESI error limit"
 msgstr ""
