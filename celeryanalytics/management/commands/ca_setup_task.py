@@ -1,5 +1,7 @@
-from django.core.management.base import BaseCommand, CommandError
 from django_celery_beat.models import CrontabSchedule, PeriodicTask
+
+from django.core.management.base import BaseCommand
+
 
 class Command(BaseCommand):
     help = 'Setup and Reset the Celery Analytics Tasks schedules'
@@ -9,16 +11,16 @@ class Command(BaseCommand):
                             help='Run update in this Console not via Celery')
 
     def handle(self, *args, **options):
-        schedule_hk, _ = CrontabSchedule.objects.get_or_create(minute='0',
-                                                                hour='11',
-                                                                day_of_week='*',
-                                                                day_of_month='*',
-                                                                month_of_year='*',
-                                                                timezone='UTC'
-                                                                )
+        schedule_hk, _ = CrontabSchedule.objects.get_or_create(
+            minute='0',
+            hour='11',
+            day_of_week='*',
+            day_of_month='*',
+            month_of_year='*',
+            timezone='UTC'
+        )
 
-
-        housekeeping = PeriodicTask.objects.update_or_create(
+        PeriodicTask.objects.update_or_create(
             task='celeryanalytics.tasks.run_housekeeping',
             defaults={
                 'crontab': schedule_hk,

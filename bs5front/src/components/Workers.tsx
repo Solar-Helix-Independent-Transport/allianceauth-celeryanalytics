@@ -4,8 +4,10 @@ import WorkerCard from "./Worker";
 import Card from "react-bootstrap/Card";
 import Spinner from "react-bootstrap/Spinner";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 export function WorkerDivs() {
+  const { t } = useTranslation();
   const [autoUpdate, setAutoUpdate] = useState(true);
 
   const { isPending, isFetching, error, data, refetch } = useQuery({
@@ -16,15 +18,15 @@ export function WorkerDivs() {
     refetchInterval: autoUpdate ? 30000 : false,
   });
 
-  if (error) return "An error has occurred: " + error.message;
+  if (error) return t("An error has occurred: {{message}}", { message: error.message });
 
   return (
     <>
-      <h4 className="text-center">Available Workers</h4>
+      <h4 className="text-center">{t("Available Workers")}</h4>
       <p className="text-center mb-0">
         {isFetching ? (
           <Spinner className="mx-3" size="sm" animation="border" role="status">
-            <span className="visually-hidden">Loading...</span>
+            <span className="visually-hidden">{t("Loading...")}</span>
           </Spinner>
         ) : autoUpdate ? (
           <span
@@ -33,7 +35,7 @@ export function WorkerDivs() {
             }}
             className="btn btn-warning btn-sm"
           >
-            <i className="fa-solid fa-x"></i> Cancel Auto Refresh
+            <i className="fa-solid fa-x"></i> {t("Cancel Auto Refresh")}
           </span>
         ) : (
           <span>
@@ -43,7 +45,7 @@ export function WorkerDivs() {
               }}
               className="btn btn-success btn-sm mx-1"
             >
-              <i className="fa-solid fa-arrows-spin"></i> Auto Refresh
+              <i className="fa-solid fa-arrows-spin"></i> {t("Auto Refresh")}
             </span>
             <span
               onClick={() => {
@@ -58,7 +60,7 @@ export function WorkerDivs() {
                 className="fa fa-refresh"
                 aria-hidden="true"
               ></i>{" "}
-              Refresh
+              {t("Refresh")}
             </span>
           </span>
         )}
@@ -69,7 +71,7 @@ export function WorkerDivs() {
       >
         {isPending ? (
           <Spinner className="my-3" animation="border" role="status">
-            <span className="visually-hidden">Loading...</span>
+            <span className="visually-hidden">{t("Loading...")}</span>
           </Spinner>
         ) : data?.length > 0 ? (
           data.map((val: any) => {
@@ -84,7 +86,7 @@ export function WorkerDivs() {
         ) : (
           <Card border={"warning"} className="my-3">
             <Card.Body>
-              <Card.Text>No Workers Available</Card.Text>
+              <Card.Text>{t("No Workers Available")}</Card.Text>
             </Card.Body>
           </Card>
         )}

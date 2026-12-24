@@ -1,10 +1,14 @@
-from celery.signals import task_failure, task_success, task_prerun
-from .models import CeleryTaskCompleted, CeleryTaskFailed
-from django.utils import timezone
-from time import time
-import traceback as tb
 import logging
+import traceback as tb
+from time import time
+
+from celery.signals import task_failure, task_prerun, task_success
+
+from django.utils import timezone
+
 from . import app_settings
+from .models import CeleryTaskCompleted, CeleryTaskFailed
+
 logger = logging.getLogger(__name__)
 
 task_starts = {}
@@ -21,7 +25,7 @@ if app_settings.CA_LOG_FAILURE_TO_DB:
     @task_failure.connect
     def process_failure_signal(exception, traceback, sender, task_id,
                                signal, args, kwargs, einfo, **kw):
-        logger.info("Celery task_failure! %s.%s" % (sender.__class__.__module__, sender.__class__.__name__))
+        logger.info(f"Celery task_failure! {sender.__class__.__module__}.{sender.__class__.__name__}")
         runtime = _calc_runtime(task_id)
         excp = str(exception if exception else "Unknown")
         trc = str(tb.format_exc() if traceback else "None")
@@ -37,7 +41,7 @@ if app_settings.CA_LOG_FAILURE_TO_DB:
 if app_settings.CA_LOG_SUCCESS_TO_DB:
     @task_success.connect
     def celery_success_signal(sender, result=None, **kwargs):
-        logger.info("Celery task_success! %s.%s" % (sender.__class__.__module__, sender.__class__.__name__))
+        logger.info(f"Celery task_success! {sender.__class__.__module__}.{sender.__class__.__name__}")
         runtime = _calc_runtime(sender.request.id)
         result = str(result)
         if app_settings.CA_RESULT_MAX_LEN > 0:
