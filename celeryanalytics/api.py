@@ -1,13 +1,18 @@
-
+import json
 import logging
+from datetime import timedelta
 from functools import wraps
 
-from django.conf import settings
-from ninja import Field, Form, NinjaAPI
+from celery.app import app_or_default
+from ninja import NinjaAPI
 from ninja.security import django_auth
 
-import json
-from celery.app import app_or_default
+from django.conf import settings
+from django.utils import timezone
+from django.utils.timesince import timesince
+from django.utils.translation import gettext as _
+
+from .limits import get_global_limits
 
 logger = logging.getLogger(__name__)
 
@@ -42,7 +47,7 @@ def get_queue_status(request):
             routes = celery_app.conf.get("task_routes", {})
             prio_steps = celery_app.conf.get(
                 "broker_transport_options", {}).get("priority_steps", [])
-            for r, q in routes.items():
+            for q in routes.values():
                 if q['queue'] not in que:
                     que.append(q['queue'])
             for queue_info in que:
@@ -57,7 +62,7 @@ def get_queue_status(request):
                             _pending = {}
                             tasks = conn.default_channel.client.lrange(
                                 queue_name,
-                                0, 
+                                0,
                                 -1
                             )
                             for task in tasks:
@@ -78,9 +83,9 @@ def get_queue_status(request):
                                     key=lambda d: d['total'],
                                     reverse=True
                                 )
-                        except TypeError as e:
+                        except TypeError:
                             pass
-        except AttributeError as e:
+        except AttributeError:
             pass
 
     output = []
@@ -112,7 +117,8 @@ def get_tasks_active(request):
     with app_or_default(None) as celery_app:
         _ap = celery_app.control.inspect()
         try:
-            _act = _ap.active()
+            # inspect() returns None when no worker replies
+            _act = _ap.active() or {}
             for w, d in _act.items():
                 _tasks = []
                 for t in d:
@@ -153,29 +159,27 @@ def get_worker_status(request):
         _aq = _in.active_queues()
         if _ap:
             for w, d in _ap.items():
-                _t = 0
-                for t, c in d['total'].items():
-                    _t += c
+                _t = sum(d['total'].values())
                 _w = {
                     "name": w[7:],
                     "fields": [],
                 }
                 _w["fields"].append(
-                    ["Total Tasks", _t]
+                    [_("Total Tasks"), _t]
                 )
                 _w["fields"].append(
-                    ["Up Time", d['uptime']]
+                    [_("Uptime"), timesince(timezone.now() - timedelta(seconds=d['uptime']))]
                 )
                 _w["fields"].append(
-                    ["Type", d['pool']["implementation"].split(":")[0].split(".")[-1]]
+                    [_("Type"), d['pool']["implementation"].split(":")[0].split(".")[-1]]
                 )
                 _w["fields"].append(
-                    ["Concurrency", d['pool']["max-concurrency"]]
+                    [_("Concurrency"), d['pool']["max-concurrency"]]
                 )
                 if _aq:
                     for _q in _aq.get(w, []):
                         _w["fields"].append(
-                            ["Queue", _q['name']]
+                            [_("Queue"), _q['name']]
                         )
                 workers.append(_w)
     return 200, sorted(workers, key=lambda item: item["name"])
@@ -192,9 +196,10 @@ def get_tasks_scheduled(request):
         return 403, "Permission Denied!"
     with app_or_default(None) as celery_app:
         _ap = celery_app.control.inspect()
-        _scheduled = _ap.scheduled()
+        # inspect() returns None when no worker replies
+        _scheduled = _ap.scheduled() or {}
         try:
-            for q, tasks in _scheduled.items():
+            for tasks in _scheduled.values():
                 for t in tasks:
                     _tsk = t['request']['type']
                     _queue = t['request']['delivery_info']['routing_key']
@@ -208,7 +213,7 @@ def get_tasks_scheduled(request):
                     scheduled[_queue][_prio][_tsk]["total"] += 1
         except Exception as e:
             logger.exception(e)
-            
+
     output = []
     for q, p in scheduled.items():
         _q = {
@@ -225,3 +230,15 @@ def get_tasks_scheduled(request):
         output.append(_q)
 
     return 200, output
+
+
+@api.get(
+    "celery/limits/",
+    response={200: list, 403: str},
+    tags=["Admin"]
+)
+def get_limits(request):
+    """Global error limits / backoffs currently held in redis."""
+    if not request.user.is_superuser:
+        return 403, "Permission Denied!"
+    return 200, get_global_limits()
