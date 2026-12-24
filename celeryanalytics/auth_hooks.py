@@ -1,6 +1,8 @@
-from . import urls
 from allianceauth import hooks
-from allianceauth.services.hooks import UrlHook, MenuItemHook
+from allianceauth.services.hooks import MenuItemHook, UrlHook
+
+from . import urls
+
 
 class CeleryMenu(MenuItemHook):
     def __init__(self):
@@ -14,9 +16,11 @@ class CeleryMenu(MenuItemHook):
             return MenuItemHook.render(self, request)
         return ''
 
+
 @hooks.register('menu_item_hook')
 def register_menu():
     return CeleryMenu()
+
 
 @hooks.register('url_hook')
 def register_url():
