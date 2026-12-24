@@ -38,37 +38,17 @@ export default defineConfig({
             }
           }
           // fake the path, we copy them over properly later
-          return `static/corptools/bs5/static/${extType}/[name]-[hash][extname]`;
+          return `static/celeryanalytics/static/${extType}/[name]-[hash][extname]`;
         },
         manualChunks(id) {
-          // creating a chunk to react routes deps. Reducing the vendor chunk size
-          if (
-            id.includes("react-router-dom") ||
-            id.includes("react-router") ||
-            id.includes("react-select") ||
-            id.includes("react-slider") ||
-            id.includes("react-copy-to-clipboard")
-          ) {
-            return "@react-libs";
-          }
-          if (
-            id.includes("react-query") ||
-            id.includes("javascript-time-ago") ||
-            id.includes("@nivo/bar") ||
-            id.includes("@nivo/core") ||
-            id.includes("recharts")
-          ) {
+          // split vendor libs out of the main bundle
+          if (id.includes("react-query")) {
             return "@app-libs";
           }
           if (id.includes("react-bootstrap") || id.includes("bootstrap")) {
             return "@bootstrap-libs";
           }
-          if (
-            id.includes("i18next") ||
-            id.includes("i18next-http-backend") ||
-            id.includes("i18next-browser-languagedetector") ||
-            id.includes("react-i18next")
-          ) {
+          if (id.includes("i18next")) {
             return "@lang-libs";
           }
         },

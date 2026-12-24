@@ -4,6 +4,16 @@ Alliance Auth Test Suite Django settings.
 
 from allianceauth.project_template.project_name.settings.base import *  # noqa
 
+# Use plain StaticFilesStorage so tests don't require a pre-built staticfiles manifest.
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
+    },
+}
+
 SITE_URL = "https://example.com"
 CSRF_TRUSTED_ORIGINS = [SITE_URL]
 
@@ -53,4 +63,3 @@ CACHES = {
         }
     }
 }
-
